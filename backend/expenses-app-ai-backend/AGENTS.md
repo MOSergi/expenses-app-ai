@@ -38,37 +38,46 @@ No realices cambios basándote únicamente en suposiciones sobre la estructura o
 
 ### 2.1 Tecnologías y versiones
 
-**Completar por el responsable del proyecto.**
+Fuente de verdad: `package.json` y `package-lock.json`.
 
-- Lenguaje de programación: TypeScript.
-- Framework principal: NestJS.
-- Versión de NestJS: consultar los paquetes realmente instalados y declarados en `package.json`.
-- CLI de NestJS: referencia inicial `@nestjs/cli: ^12.0.0`, pendiente de contrastar con el proyecto.
+Instaladas actualmente:
+
+- Lenguaje: TypeScript `^6.0.2`, con `"type": "module"` y `module: nodenext` en `tsconfig.json`.
+- Framework: `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` `^12.0.1`.
+- CLI y tooling: `@nestjs/cli` `^12.0.0`, `@nestjs/schematics` `^12.0.0`, `@nestjs/testing` `^12.0.1`.
+- Tests: Vitest `^4.1.2`, `@vitest/coverage-v8` `^4.1.2`, `supertest` `^7.0.0`.
+- Lint y formato: `oxlint` `^1.58.0`, `oxlint-tsgolint` `^7.0.2001`, `prettier` `^3.4.2`.
+- Otros: `reflect-metadata`, `rxjs`, tipos de Node, Express y Supertest.
 - Gestor de paquetes: npm.
-- Base de datos: MySQL.
-- ORM: TypeORM.
-- Infraestructura: Docker y Docker Compose.
-- Otras tecnologías: identificar las dependencias y herramientas existentes en el proyecto.
 
-No confundas la versión de `@nestjs/cli` con las versiones de los paquetes principales de NestJS.
+Previstas, aún no instaladas o no materializadas:
 
-Las versiones documentadas no sustituyen la comprobación de las dependencias reales del proyecto.
+- Persistencia: `@nestjs/typeorm`, `typeorm`, `mysql2` y MySQL.
+- Validación: `class-validator`, `class-transformer`.
+- Documentación: `@nestjs/swagger`.
+- Autenticación: estrategia pendiente de aprobación.
+- Infraestructura: Docker y Docker Compose; aún no hay archivos de contenedor en el repositorio.
 
-### 2.2 Arquitectura del proyecto(se completa con la ayuda del constitutions.md)
+No confundas la versión de `@nestjs/cli` con la de los paquetes principales de NestJS. Una librería pasa a considerarse oficial solo cuando está declarada en `package.json`.
 
-**Completar por el responsable del proyecto.**
+### 2.2 Arquitectura del proyecto (según `constitution.md`)
 
-Referencia arquitectónica inicial:
+La constitución es la fuente de los límites arquitectónicos; `PROJECT.md` describe el dominio funcional.
 
-- Arquitectura monolítica modular.
-- Organización por contextos funcionales.
-- Arquitectura por capas: Controller → Service → Repository.
-- Persistencia mediante MySQL y TypeORM.
-- Separación entre entidades de persistencia y modelos de respuesta.
-- Aplicación de los principios SOLID cuando aporten valor real.
-- Aplicación de criterios de simplicidad, reutilización y mantenibilidad.
+Referencia arquitectónica vigente:
 
-Cada contexto funcional debe organizarse en su módulo correspondiente, evitando dependencias innecesarias entre módulos.
+- API REST con arquitectura monolítica modular y organización por contextos funcionales.
+- Contextos: Usuarios, Autenticación como soporte, Gastos, Ingresos y Balance mensual. El balance se deriva de ingresos y gastos.
+- Arquitectura por capas: Controller → Service → Repository → Base de datos.
+- Persistencia prevista mediante MySQL y TypeORM; esquema gestionado con ficheros SQL fechados de ejecución manual, sin `synchronize`.
+- Separación entre entidades de persistencia y modelos de respuesta; Mappers manuales, sin librerías externas.
+- Filtro global de excepciones con excepciones personalizadas que extienden jerarquías base.
+- Código ESM: los imports relativos ejecutables incluyen la extensión `.js`.
+- Aplicación de los principios SOLID cuando aporten valor real, con simplicidad, reutilización y mantenibilidad.
+
+Cada contexto funcional debe organizarse en su módulo correspondiente bajo `src/<contexto>/`, evitando dependencias innecesarias entre módulos.
+
+Los datos financieros pertenecen al usuario que los registra; el detalle operativo de este aislamiento se definirá en la spec correspondiente.
 
 La constitución define las responsabilidades de las capas y los límites arquitectónicos que deben respetarse.
 
@@ -76,19 +85,17 @@ No introduzcas arquitecturas alternativas ni modifiques las responsabilidades es
 
 ### 2.3 Comandos del proyecto
 
-**Completar por el responsable del proyecto.**
-
-Referencias iniciales:
+Comandos definidos en `package.json`:
 
 - Instalar dependencias: `npm install`.
-- Arrancar en desarrollo: `npm run start:dev` (comprobar el script real).
-- Ejecutar en producción: `npm run start:prod` (comprobar el script real).
-- Ejecutar pruebas: `npm run test`.
-- Generar compilación: `npm run build`.
-
-Estos comandos son orientativos hasta que se contrasten con `package.json`.
+- Desarrollo: `npm run start`, `npm run start:dev`, `npm run start:debug`.
+- Producción: `npm run build` y `npm run start:prod`.
+- Pruebas: `npm run test` (unitarias), `npm run test:e2e`, `npm run test:cov`, `npm run test:watch`, `npm run test:debug`.
+- Calidad: `npm run lint`, `npm run format`.
 
 No inventes comandos. Utiliza siempre los definidos por el proyecto y comprueba su finalidad antes de ejecutarlos.
+
+Los comandos específicos de cada agente, cuando existan, se guardarán en la carpeta correspondiente a ese agente, por ejemplo `.opencode/commands/` u `.claude/commands/`. Se describen en la sección 7.1.
 
 ### 3. Constitución del proyecto
 
@@ -97,7 +104,7 @@ Este proyecto dispone de una constitución que define sus principios arquitectó
 Ubicación:
 
 ```
-.specify/memory/constitution.md
+constitution.md
 ```
 
 Antes de realizar cualquier tarea que implique analizar, diseñar, modificar o implementar código:
@@ -146,7 +153,7 @@ No resuelvas contradicciones ignorando silenciosamente alguno de los documentos.
 
 Cuando el proyecto utilice Spec-Driven Development (SDD), las especificaciones serán la referencia acordada para definir, planificar, implementar y validar funcionalidades.
 
-Ubicación de las especificaciones: documentar la ruta real del proyecto.
+Ubicación de las especificaciones: `sdd/specs/<funcionalidad>/`, con `spec.md`, `plan.md` y `tasks.md` cuando la funcionalidad lo requiera.
 
 ### 4.1 Estructura de las especificaciones
 
@@ -293,9 +300,7 @@ No confundas planificación con ejecución. Cada fase debe cumplir su objetivo.
 
 ## 7. Skills y conocimiento especializado
 
-Las Skills del proyecto se encuentran en la ubicación documentada por el repositorio.
-
-Ubicación: completar la ruta correspondiente.
+Las Skills del proyecto, cuando existan, se ubicarán en `.agents/skills/`. Actualmente no hay Skills del proyecto; las Skills del entorno se rigen por la configuración de cada agente y no se duplicarán en el repositorio sin necesidad.
 
 Las Skills contienen conocimientos, instrucciones y procedimientos especializados para determinadas tareas.
 
@@ -311,6 +316,12 @@ Reglas de utilización:
 - No instales, crees ni modifiques Skills por iniciativa propia sin una necesidad justificada y la autorización correspondiente.
 
 Las Skills complementan este archivo y la constitución, pero no los sustituyen.
+
+### 7.1 Comandos específicos del agente
+
+Cuando se definan comandos propios para un agente, se ubicarán en la carpeta correspondiente a ese agente, por ejemplo `.opencode/commands/` para OpenCode o `.claude/commands/` para Claude. Actualmente no hay comandos de agente definidos en el repositorio.
+
+Estos comandos complementan los scripts de `package.json`; no los sustituyen ni duplican su lógica sin una necesidad justificada.
 
 ## 8. Herramientas y documentación técnica
 
@@ -359,6 +370,8 @@ La autorización para una operación no implica autorización para las demás.
 
 No ejecutes operaciones destructivas ni sobre datos reales sin autorización específica.
 
+Las migraciones de esquema se rigen por la política de ficheros SQL fechados de la constitución: créalos o revísalos, pero no los ejecutes contra entornos reales sin autorización expresa.
+
 ## 9. Git y gestión de cambios
 
 Respeta el estado del repositorio y el trabajo existente.
@@ -382,15 +395,14 @@ Decide las comprobaciones según el tipo de cambio, su criticidad y los mecanism
 
 Cuando corresponda, ejecuta:
 
-- Tests unitarios.
-- Tests de integración.
-- Tests end-to-end.
-- Comprobaciones de tipos.
-- Análisis estático y lint.
-- Formateo.
-- Build y otras validaciones del proyecto.
+- `npm run test` para pruebas unitarias con Vitest.
+- `npm run test:e2e` para pruebas end-to-end con Vitest y `supertest`.
+- `npm run test:cov` cuando se requiera cobertura.
+- Comprobación de tipos mediante `npm run build` (TypeScript estricto).
+- `npm run lint` con oxlint y `oxlint-tsgolint`.
+- `npm run format` con Prettier.
 - Verificaciones de contratos y documentación.
-- Comprobaciones relacionadas con migraciones, cuando proceda y exista autorización para ejecutarlas.
+- Revisión de los ficheros SQL fechados de migración, sin ejecutarlos contra entornos reales sin autorización.
 
 Prioriza las pruebas que demuestren los criterios de aceptación y cubran riesgos y posibles regresiones.
 
